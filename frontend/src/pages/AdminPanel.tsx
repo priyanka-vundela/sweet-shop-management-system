@@ -184,7 +184,7 @@ const AdminPanel: React.FC = () => {
 
       <Grid container spacing={3}>
         {sweets.map((sweet) => (
-          <Grid xs={12} sm={6} md={4} key={sweet.id}>
+          <Grid item xs={12} sm={6} md={4} key={sweet.id}>
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               <CardContent sx={{ flexGrow: 1 }}>
                 <Typography variant="h6" component="h2" gutterBottom>
@@ -244,7 +244,7 @@ const AdminPanel: React.FC = () => {
         </DialogTitle>
         <DialogContent>
           <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid xs={12}>
+            <Grid item xs={12}>
               <TextField
                 fullWidth
                 label="Name"
@@ -253,7 +253,7 @@ const AdminPanel: React.FC = () => {
                 required
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid item xs={12} sm={6}>
               <FormControl fullWidth required>
                 <InputLabel>Category</InputLabel>
                 <Select
@@ -269,7 +269,7 @@ const AdminPanel: React.FC = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
                 label="Price"
@@ -280,7 +280,7 @@ const AdminPanel: React.FC = () => {
                 inputProps={{ min: 0, step: 0.01 }}
               />
             </Grid>
-            <Grid xs={12} sm={6}>
+            <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
                 label="Quantity"
@@ -291,7 +291,7 @@ const AdminPanel: React.FC = () => {
                 inputProps={{ min: 0 }}
               />
             </Grid>
-            <Grid xs={12}>
+            <Grid item xs={12}>
               <TextField
                 fullWidth
                 label="Description"
