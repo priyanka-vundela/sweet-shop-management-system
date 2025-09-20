@@ -1,10 +1,10 @@
 import pytest
-from httpx import AsyncClient
+from fastapi.testclient import TestClient
 
 class TestSweets:
     """Test sweets management endpoints"""
     
-    async def test_create_sweet_success(self, client: AsyncClient, admin_auth_headers):
+    def test_create_sweet_success(self, client: TestClient, admin_auth_headers):
         """Test successful sweet creation by admin"""
         sweet_data = {
             "name": "Chocolate Bar",
@@ -14,7 +14,7 @@ class TestSweets:
             "description": "Delicious milk chocolate bar"
         }
         
-        response = await client.post(
+        response = client.post(
             "/api/sweets",
             json=sweet_data,
             headers=admin_auth_headers
@@ -30,7 +30,7 @@ class TestSweets:
         assert "id" in data
         assert "created_at" in data
 
-    async def test_create_sweet_unauthorized(self, client: AsyncClient, auth_headers):
+    def test_create_sweet_unauthorized(self, client: TestClient, auth_headers):
         """Test sweet creation by non-admin user"""
         sweet_data = {
             "name": "Chocolate Bar",
@@ -39,7 +39,7 @@ class TestSweets:
             "quantity": 100
         }
         
-        response = await client.post(
+        response = client.post(
             "/api/sweets",
             json=sweet_data,
             headers=auth_headers
@@ -48,7 +48,7 @@ class TestSweets:
         assert response.status_code == 403
         assert "Not enough permissions" in response.json()["detail"]
 
-    async def test_create_sweet_no_auth(self, client: AsyncClient):
+    def test_create_sweet_no_auth(self, client: TestClient):
         """Test sweet creation without authentication"""
         sweet_data = {
             "name": "Chocolate Bar",
@@ -57,24 +57,24 @@ class TestSweets:
             "quantity": 100
         }
         
-        response = await client.post("/api/sweets", json=sweet_data)
+        response = client.post("/api/sweets", json=sweet_data)
         
         assert response.status_code == 401
 
-    async def test_get_sweets_success(self, client: AsyncClient, auth_headers):
+    def test_get_sweets_success(self, client: TestClient, auth_headers):
         """Test getting all sweets"""
-        response = await client.get("/api/sweets", headers=auth_headers)
+        response = client.get("/api/sweets", headers=auth_headers)
         
         assert response.status_code == 200
         assert isinstance(response.json(), list)
 
-    async def test_get_sweets_no_auth(self, client: AsyncClient):
+    def test_get_sweets_no_auth(self, client: TestClient):
         """Test getting sweets without authentication"""
-        response = await client.get("/api/sweets")
+        response = client.get("/api/sweets")
         
         assert response.status_code == 401
 
-    async def test_search_sweets_by_name(self, client: AsyncClient, auth_headers, test_db):
+    def test_search_sweets_by_name(self, client: TestClient, auth_headers, test_db):
         """Test searching sweets by name"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -87,10 +87,10 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        await sweet_service.create_sweet(sweet_data)
+        sweet_service.create_sweet(sweet_data)
         
         # Search for it
-        response = await client.get(
+        response = client.get(
             "/api/sweets/search?name=Chocolate",
             headers=auth_headers
         )
@@ -100,7 +100,7 @@ class TestSweets:
         assert len(data) >= 1
         assert "Chocolate" in data[0]["name"]
 
-    async def test_search_sweets_by_category(self, client: AsyncClient, auth_headers, test_db):
+    def test_search_sweets_by_category(self, client: TestClient, auth_headers, test_db):
         """Test searching sweets by category"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -113,10 +113,10 @@ class TestSweets:
             price=1.50,
             quantity=50
         )
-        await sweet_service.create_sweet(sweet_data)
+        sweet_service.create_sweet(sweet_data)
         
         # Search for it
-        response = await client.get(
+        response = client.get(
             "/api/sweets/search?category=Gummies",
             headers=auth_headers
         )
@@ -126,7 +126,7 @@ class TestSweets:
         assert len(data) >= 1
         assert data[0]["category"] == "Gummies"
 
-    async def test_search_sweets_by_price_range(self, client: AsyncClient, auth_headers, test_db):
+    def test_search_sweets_by_price_range(self, client: TestClient, auth_headers, test_db):
         """Test searching sweets by price range"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -139,10 +139,10 @@ class TestSweets:
             price=5.00,
             quantity=10
         )
-        await sweet_service.create_sweet(sweet_data)
+        sweet_service.create_sweet(sweet_data)
         
         # Search for it
-        response = await client.get(
+        response = client.get(
             "/api/sweets/search?min_price=4.0&max_price=6.0",
             headers=auth_headers
         )
@@ -152,7 +152,7 @@ class TestSweets:
         assert len(data) >= 1
         assert 4.0 <= data[0]["price"] <= 6.0
 
-    async def test_update_sweet_success(self, client: AsyncClient, admin_auth_headers, test_db):
+    def test_update_sweet_success(self, client: TestClient, admin_auth_headers, test_db):
         """Test successful sweet update by admin"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -165,7 +165,7 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Update it
         update_data = {
@@ -173,7 +173,7 @@ class TestSweets:
             "price": 3.00
         }
         
-        response = await client.put(
+        response = client.put(
             f"/api/sweets/{created_sweet.id}",
             json=update_data,
             headers=admin_auth_headers
@@ -185,7 +185,7 @@ class TestSweets:
         assert data["price"] == 3.00
         assert data["category"] == "Chocolate"  # Should remain unchanged
 
-    async def test_delete_sweet_success(self, client: AsyncClient, admin_auth_headers, test_db):
+    def test_delete_sweet_success(self, client: TestClient, admin_auth_headers, test_db):
         """Test successful sweet deletion by admin"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -198,10 +198,10 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Delete it
-        response = await client.delete(
+        response = client.delete(
             f"/api/sweets/{created_sweet.id}",
             headers=admin_auth_headers
         )
@@ -209,7 +209,7 @@ class TestSweets:
         assert response.status_code == 200
         assert "deleted successfully" in response.json()["message"]
 
-    async def test_purchase_sweet_success(self, client: AsyncClient, auth_headers, test_db):
+    def test_purchase_sweet_success(self, client: TestClient, auth_headers, test_db):
         """Test successful sweet purchase"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -222,12 +222,12 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Purchase some
         purchase_data = {"quantity": 5}
         
-        response = await client.post(
+        response = client.post(
             f"/api/sweets/{created_sweet.id}/purchase",
             json=purchase_data,
             headers=auth_headers
@@ -237,7 +237,7 @@ class TestSweets:
         data = response.json()
         assert data["quantity"] == 95  # 100 - 5
 
-    async def test_purchase_sweet_insufficient_quantity(self, client: AsyncClient, auth_headers, test_db):
+    def test_purchase_sweet_insufficient_quantity(self, client: TestClient, auth_headers, test_db):
         """Test purchase with insufficient quantity"""
         # First create a sweet with low quantity
         from app.services.sweet_service import SweetService
@@ -250,12 +250,12 @@ class TestSweets:
             price=2.50,
             quantity=5
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Try to purchase more than available
         purchase_data = {"quantity": 10}
         
-        response = await client.post(
+        response = client.post(
             f"/api/sweets/{created_sweet.id}/purchase",
             json=purchase_data,
             headers=auth_headers
@@ -264,7 +264,7 @@ class TestSweets:
         assert response.status_code == 400
         assert "Insufficient quantity" in response.json()["detail"]
 
-    async def test_restock_sweet_success(self, client: AsyncClient, admin_auth_headers, test_db):
+    def test_restock_sweet_success(self, client: TestClient, admin_auth_headers, test_db):
         """Test successful sweet restock by admin"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -277,12 +277,12 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Restock it
         restock_data = {"quantity": 50}
         
-        response = await client.post(
+        response = client.post(
             f"/api/sweets/{created_sweet.id}/restock",
             json=restock_data,
             headers=admin_auth_headers
@@ -292,7 +292,7 @@ class TestSweets:
         data = response.json()
         assert data["quantity"] == 150  # 100 + 50
 
-    async def test_restock_sweet_unauthorized(self, client: AsyncClient, auth_headers, test_db):
+    def test_restock_sweet_unauthorized(self, client: TestClient, auth_headers, test_db):
         """Test restock by non-admin user"""
         # First create a sweet
         from app.services.sweet_service import SweetService
@@ -305,12 +305,12 @@ class TestSweets:
             price=2.50,
             quantity=100
         )
-        created_sweet = await sweet_service.create_sweet(sweet_data)
+        created_sweet = sweet_service.create_sweet(sweet_data)
         
         # Try to restock as non-admin
         restock_data = {"quantity": 50}
         
-        response = await client.post(
+        response = client.post(
             f"/api/sweets/{created_sweet.id}/restock",
             json=restock_data,
             headers=auth_headers

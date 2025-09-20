@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.core.database import connect_to_mongo, close_mongo_connection
+from app.core.database import create_tables
 from app.api import auth, sweets
 
 app = FastAPI(
@@ -23,21 +23,16 @@ app.include_router(auth.router)
 app.include_router(sweets.router)
 
 @app.on_event("startup")
-async def startup_event():
-    """Initialize database connection on startup"""
-    await connect_to_mongo()
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    """Close database connection on shutdown"""
-    await close_mongo_connection()
+def startup_event():
+    """Initialize database tables on startup"""
+    create_tables()
 
 @app.get("/")
-async def root():
+def root():
     """Root endpoint"""
     return {"message": "Welcome to Sweet Shop Management System API"}
 
 @app.get("/health")
-async def health_check():
+def health_check():
     """Health check endpoint"""
     return {"status": "healthy"}

@@ -1,30 +1,32 @@
-from motor.motor_asyncio import AsyncIOMotorClient
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 import logging
 
 logger = logging.getLogger(__name__)
 
-class Database:
-    client: AsyncIOMotorClient = None
-    database = None
+# Create SQLAlchemy engine
+engine = create_engine(
+    settings.database_url,
+    connect_args={"check_same_thread": False} if "sqlite" in settings.database_url else {}
+)
 
-db = Database()
+# Create SessionLocal class
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-async def get_database():
-    return db.database
+# Create Base class
+Base = declarative_base()
 
-async def connect_to_mongo():
-    """Create database connection"""
+def get_db():
+    """Dependency to get database session"""
+    db = SessionLocal()
     try:
-        db.client = AsyncIOMotorClient(settings.mongodb_url)
-        db.database = db.client[settings.database_name]
-        logger.info("Connected to MongoDB")
-    except Exception as e:
-        logger.error(f"Could not connect to MongoDB: {e}")
-        raise
+        yield db
+    finally:
+        db.close()
 
-async def close_mongo_connection():
-    """Close database connection"""
-    if db.client:
-        db.client.close()
-        logger.info("Disconnected from MongoDB")
+def create_tables():
+    """Create all tables"""
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created successfully")

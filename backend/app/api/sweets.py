@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from motor.motor_asyncio import AsyncIOMotorDatabase
+from sqlalchemy.orm import Session
 from typing import List, Optional
-from app.core.database import get_database
+from app.core.database import get_db
 from app.models.user import User
 from app.models.sweet import Sweet
 from app.schemas.sweet import (
@@ -14,14 +14,14 @@ from app.api.dependencies import get_current_user, get_current_admin_user
 router = APIRouter(prefix="/api/sweets", tags=["sweets"])
 
 @router.post("", response_model=SweetResponse)
-async def create_sweet(
+def create_sweet(
     sweet: SweetCreate,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)
 ):
     """Create a new sweet (Admin only)"""
     sweet_service = SweetService(db)
-    created_sweet = await sweet_service.create_sweet(sweet)
+    created_sweet = sweet_service.create_sweet(sweet)
     return SweetResponse(
         id=str(created_sweet.id),
         name=created_sweet.name,
@@ -34,13 +34,13 @@ async def create_sweet(
     )
 
 @router.get("", response_model=List[SweetResponse])
-async def get_sweets(
-    db: AsyncIOMotorDatabase = Depends(get_database),
+def get_sweets(
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get all sweets"""
     sweet_service = SweetService(db)
-    sweets = await sweet_service.get_all_sweets()
+    sweets = sweet_service.get_all_sweets()
     return [
         SweetResponse(
             id=str(sweet.id),
@@ -56,12 +56,12 @@ async def get_sweets(
     ]
 
 @router.get("/search", response_model=List[SweetResponse])
-async def search_sweets(
+def search_sweets(
     name: Optional[str] = Query(None),
     category: Optional[str] = Query(None),
     min_price: Optional[float] = Query(None, ge=0),
     max_price: Optional[float] = Query(None, ge=0),
-    db: AsyncIOMotorDatabase = Depends(get_database),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Search sweets by criteria"""
@@ -72,7 +72,7 @@ async def search_sweets(
         min_price=min_price,
         max_price=max_price
     )
-    sweets = await sweet_service.search_sweets(search_params)
+    sweets = sweet_service.search_sweets(search_params)
     return [
         SweetResponse(
             id=str(sweet.id),
@@ -88,14 +88,14 @@ async def search_sweets(
     ]
 
 @router.get("/{sweet_id}", response_model=SweetResponse)
-async def get_sweet(
-    sweet_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+def get_sweet(
+    sweet_id: int,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get a specific sweet by ID"""
     sweet_service = SweetService(db)
-    sweet = await sweet_service.get_sweet_by_id(sweet_id)
+    sweet = sweet_service.get_sweet_by_id(sweet_id)
     if not sweet:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -114,15 +114,15 @@ async def get_sweet(
     )
 
 @router.put("/{sweet_id}", response_model=SweetResponse)
-async def update_sweet(
-    sweet_id: str,
+def update_sweet(
+    sweet_id: int,
     sweet_update: SweetUpdate,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)
 ):
     """Update a sweet (Admin only)"""
     sweet_service = SweetService(db)
-    updated_sweet = await sweet_service.update_sweet(sweet_id, sweet_update)
+    updated_sweet = sweet_service.update_sweet(sweet_id, sweet_update)
     if not updated_sweet:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -141,14 +141,14 @@ async def update_sweet(
     )
 
 @router.delete("/{sweet_id}")
-async def delete_sweet(
-    sweet_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+def delete_sweet(
+    sweet_id: int,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)
 ):
     """Delete a sweet (Admin only)"""
     sweet_service = SweetService(db)
-    deleted = await sweet_service.delete_sweet(sweet_id)
+    deleted = sweet_service.delete_sweet(sweet_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -158,16 +158,16 @@ async def delete_sweet(
     return {"message": "Sweet deleted successfully"}
 
 @router.post("/{sweet_id}/purchase", response_model=SweetResponse)
-async def purchase_sweet(
-    sweet_id: str,
+def purchase_sweet(
+    sweet_id: int,
     purchase_request: PurchaseRequest,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Purchase a sweet (decrease quantity)"""
     sweet_service = SweetService(db)
     try:
-        updated_sweet = await sweet_service.purchase_sweet(sweet_id, purchase_request.quantity)
+        updated_sweet = sweet_service.purchase_sweet(sweet_id, purchase_request.quantity)
         if not updated_sweet:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -191,15 +191,15 @@ async def purchase_sweet(
         )
 
 @router.post("/{sweet_id}/restock", response_model=SweetResponse)
-async def restock_sweet(
-    sweet_id: str,
+def restock_sweet(
+    sweet_id: int,
     restock_request: RestockRequest,
-    db: AsyncIOMotorDatabase = Depends(get_database),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)
 ):
     """Restock a sweet (Admin only)"""
     sweet_service = SweetService(db)
-    updated_sweet = await sweet_service.restock_sweet(sweet_id, restock_request.quantity)
+    updated_sweet = sweet_service.restock_sweet(sweet_id, restock_request.quantity)
     if not updated_sweet:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

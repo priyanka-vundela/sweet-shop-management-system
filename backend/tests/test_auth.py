@@ -1,10 +1,10 @@
 import pytest
-from httpx import AsyncClient
+from fastapi.testclient import TestClient
 
 class TestAuth:
     """Test authentication endpoints"""
     
-    async def test_register_user_success(self, client: AsyncClient):
+    def test_register_user_success(self, client: TestClient):
         """Test successful user registration"""
         user_data = {
             "username": "newuser",
@@ -12,7 +12,7 @@ class TestAuth:
             "password": "newpassword"
         }
         
-        response = await client.post("/api/auth/register", json=user_data)
+        response = client.post("/api/auth/register", json=user_data)
         
         assert response.status_code == 200
         data = response.json()
@@ -22,7 +22,7 @@ class TestAuth:
         assert "id" in data
         assert "created_at" in data
 
-    async def test_register_user_duplicate_username(self, client: AsyncClient, test_user):
+    def test_register_user_duplicate_username(self, client: TestClient, test_user):
         """Test registration with duplicate username"""
         user_data = {
             "username": test_user.username,
@@ -30,12 +30,12 @@ class TestAuth:
             "password": "password"
         }
         
-        response = await client.post("/api/auth/register", json=user_data)
+        response = client.post("/api/auth/register", json=user_data)
         
         assert response.status_code == 400
         assert "Username already registered" in response.json()["detail"]
 
-    async def test_register_user_duplicate_email(self, client: AsyncClient, test_user):
+    def test_register_user_duplicate_email(self, client: TestClient, test_user):
         """Test registration with duplicate email"""
         user_data = {
             "username": "differentuser",
@@ -43,45 +43,45 @@ class TestAuth:
             "password": "password"
         }
         
-        response = await client.post("/api/auth/register", json=user_data)
+        response = client.post("/api/auth/register", json=user_data)
         
         assert response.status_code == 400
         assert "Email already registered" in response.json()["detail"]
 
-    async def test_login_success(self, client: AsyncClient, test_user):
+    def test_login_success(self, client: TestClient, test_user):
         """Test successful user login"""
         login_data = {
             "username": test_user.username,
             "password": "testpassword"
         }
         
-        response = await client.post("/api/auth/login", data=login_data)
+        response = client.post("/api/auth/login", data=login_data)
         
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
         assert data["token_type"] == "bearer"
 
-    async def test_login_invalid_credentials(self, client: AsyncClient):
+    def test_login_invalid_credentials(self, client: TestClient):
         """Test login with invalid credentials"""
         login_data = {
             "username": "nonexistent",
             "password": "wrongpassword"
         }
         
-        response = await client.post("/api/auth/login", data=login_data)
+        response = client.post("/api/auth/login", data=login_data)
         
         assert response.status_code == 401
         assert "Incorrect username or password" in response.json()["detail"]
 
-    async def test_login_wrong_password(self, client: AsyncClient, test_user):
+    def test_login_wrong_password(self, client: TestClient, test_user):
         """Test login with wrong password"""
         login_data = {
             "username": test_user.username,
             "password": "wrongpassword"
         }
         
-        response = await client.post("/api/auth/login", data=login_data)
+        response = client.post("/api/auth/login", data=login_data)
         
         assert response.status_code == 401
         assert "Incorrect username or password" in response.json()["detail"]

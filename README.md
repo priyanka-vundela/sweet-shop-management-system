@@ -22,7 +22,7 @@ A full-stack web application for managing a sweet shop's inventory, built with F
 
 ### Backend
 - **Framework**: FastAPI
-- **Database**: MongoDB
+- **Database**: SQLite
 - **Authentication**: JWT (JSON Web Tokens)
 - **Testing**: pytest
 - **Documentation**: FastAPI auto-generated docs
@@ -69,7 +69,6 @@ sweet-shop-management/
 ### Prerequisites
 - Python 3.8+
 - Node.js 16+
-- MongoDB
 - Git
 - Docker (optional, for containerized deployment)
 
@@ -114,22 +113,10 @@ pip install -r requirements.txt
 4. Set up environment variables:
 ```bash
 cp env.example .env
-# Edit .env with your MongoDB connection string and JWT secret
+# Edit .env with your database URL and JWT secret
 ```
 
-5. Start MongoDB (if not using Docker):
-```bash
-# On macOS with Homebrew
-brew services start mongodb-community
-
-# On Ubuntu/Debian
-sudo systemctl start mongod
-
-# On Windows
-net start MongoDB
-```
-
-6. Run the application:
+5. Run the application:
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -164,12 +151,7 @@ The application will be available at `http://localhost:3000`
 
 ### Database Setup
 
-If not using Docker, you need to set up MongoDB manually:
-
-1. Install MongoDB Community Edition
-2. Start the MongoDB service
-3. Create a database named `sweet_shop`
-4. Update the connection string in your `.env` file
+SQLite is used by default and requires no additional setup. The database file (`sweet_shop.db`) will be created automatically when you first run the application.
 
 ## Testing
 
@@ -278,16 +260,20 @@ The combination of AI assistance with traditional development practices resulted
 ### Creating an Admin User
 
 1. Register a new user through the frontend
-2. Manually update the user in MongoDB to set `is_admin: true`:
+2. Manually update the user in the database to set `is_admin: true`:
 
-```javascript
-// In MongoDB shell
-use sweet_shop
-db.users.updateOne(
-  { username: "your_username" },
-  { $set: { is_admin: true } }
-)
+```python
+# Using Python SQLite
+import sqlite3
+
+conn = sqlite3.connect('sweet_shop.db')
+cursor = conn.cursor()
+cursor.execute("UPDATE users SET is_admin = 1 WHERE username = 'your_username'")
+conn.commit()
+conn.close()
 ```
+
+Or you can use any SQLite browser tool to update the `users` table.
 
 ### API Usage Examples
 

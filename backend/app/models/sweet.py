@@ -1,30 +1,16 @@
-from pydantic import BaseModel, Field
-from typing import Optional
-from datetime import datetime
-from bson import ObjectId
-from app.models.user import PyObjectId
+from sqlalchemy import Column, Integer, String, Float, DateTime, Text
+from sqlalchemy.sql import func
+from app.core.database import Base
 
 
-class Sweet(BaseModel):
-    id: Optional[PyObjectId] = None
-    name: str = Field(..., min_length=1, max_length=100)
-    category: str = Field(..., min_length=1, max_length=50)
-    price: float = Field(..., gt=0)
-    quantity: int = Field(..., ge=0)
-    description: Optional[str] = Field(None, max_length=500)
-    created_at: datetime = datetime.utcnow()
-    updated_at: datetime = datetime.utcnow()
+class Sweet(Base):
+    __tablename__ = "sweets"
 
-    class Config:
-        allow_population_by_field_name = True
-        arbitrary_types_allowed = True
-        json_encoders = {ObjectId: str}
-        schema_extra = {
-            "example": {
-                "name": "Chocolate Bar",
-                "category": "Chocolate",
-                "price": 2.50,
-                "quantity": 100,
-                "description": "Delicious milk chocolate bar"
-            }
-        }
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    category = Column(String(50), nullable=False)
+    price = Column(Float, nullable=False)
+    quantity = Column(Integer, nullable=False, default=0)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
