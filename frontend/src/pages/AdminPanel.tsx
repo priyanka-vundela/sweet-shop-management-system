@@ -84,6 +84,7 @@ const AdminPanel: React.FC = () => {
         description: '',
       });
     }
+    setError(''); // Clear any previous errors
     setOpenDialog(true);
   };
 
@@ -100,23 +101,63 @@ const AdminPanel: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    // Clear any previous errors
+    setError('');
+    
+    // Debug: Log form data
+    console.log('Form data being submitted:', formData);
+    
+    // Validate form data
+    if (!formData.name.trim()) {
+      setError('Name is required');
+      return;
+    }
+    if (!formData.category.trim()) {
+      setError('Category is required');
+      return;
+    }
+    if (formData.price <= 0) {
+      setError('Price must be greater than 0');
+      return;
+    }
+    if (formData.quantity < 0) {
+      setError('Quantity must be 0 or greater');
+      return;
+    }
+
     try {
       if (editingSweet) {
         const updateData: SweetUpdate = {
-          name: formData.name,
-          category: formData.category,
+          name: formData.name.trim(),
+          category: formData.category.trim(),
           price: formData.price,
           quantity: formData.quantity,
-          description: formData.description,
+          description: formData.description?.trim() || undefined,
         };
+        console.log('Updating sweet with data:', updateData);
         await sweetsAPI.updateSweet(editingSweet.id, updateData);
       } else {
-        await sweetsAPI.createSweet(formData);
+        const createData = {
+          name: formData.name.trim(),
+          category: formData.category.trim(),
+          price: formData.price,
+          quantity: formData.quantity,
+          description: formData.description?.trim() || undefined,
+        };
+        console.log('Creating sweet with data:', createData);
+        await sweetsAPI.createSweet(createData);
       }
       handleCloseDialog();
       loadSweets();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Operation failed');
+      console.error('Sweet operation error:', err);
+      if (err.response?.data?.detail) {
+        setError(err.response.data.detail);
+      } else if (err.response?.data) {
+        setError(JSON.stringify(err.response.data));
+      } else {
+        setError('Operation failed');
+      }
     }
   };
 
@@ -254,21 +295,34 @@ const AdminPanel: React.FC = () => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth required>
-                <InputLabel>Category</InputLabel>
-                <Select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  label="Category"
-                >
-                  {categories.map(category => (
-                    <MenuItem key={category} value={category}>
-                      {category}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <TextField
+                fullWidth
+                label="Category"
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                required
+                placeholder="Enter category name (e.g., Cakes, Cookies, Candies)"
+                helperText="Enter a new category or select from existing ones below"
+              />
             </Grid>
+            {categories.length > 0 && (
+              <Grid size={{ xs: 12 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  Existing categories:
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {categories.map(category => (
+                    <Chip
+                      key={category}
+                      label={category}
+                      onClick={() => setFormData({ ...formData, category })}
+                      variant={formData.category === category ? "filled" : "outlined"}
+                      color={formData.category === category ? "primary" : "default"}
+                    />
+                  ))}
+                </Box>
+              </Grid>
+            )}
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth

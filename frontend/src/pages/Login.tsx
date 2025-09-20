@@ -8,6 +8,7 @@ import {
   Box,
   Alert,
   Link,
+  Snackbar,
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
@@ -20,6 +21,7 @@ const Login: React.FC = () => {
   });
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [adminMessage, setAdminMessage] = useState<string>('');
   
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -44,6 +46,10 @@ const Login: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAdminClick = () => {
+    setAdminMessage('Please log in with admin credentials to access the admin panel.');
   };
 
   return (
@@ -106,9 +112,26 @@ const Login: React.FC = () => {
                 Don't have an account? Sign Up
               </Link>
             </Box>
+            {/* <Box textAlign="center" sx={{ mt: 2 }}>
+              <Button
+                onClick={handleAdminClick}
+                variant="outlined"
+                color="secondary"
+                size="small"
+              >
+                Admin Panel
+              </Button>
+            </Box> */}
           </Box>
         </Paper>
       </Box>
+      
+      <Snackbar
+        open={!!adminMessage}
+        autoHideDuration={4000}
+        onClose={() => setAdminMessage('')}
+        message={adminMessage}
+      />
     </Container>
   );
 };
