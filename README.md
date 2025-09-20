@@ -71,8 +71,29 @@ sweet-shop-management/
 - Node.js 16+
 - MongoDB
 - Git
+- Docker (optional, for containerized deployment)
 
-### Backend Setup
+### Quick Start with Docker (Recommended)
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd sweet-shop-management
+```
+
+2. Start all services with Docker Compose:
+```bash
+docker-compose up -d
+```
+
+3. Access the application:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- API Documentation: http://localhost:8000/docs
+
+### Manual Setup
+
+#### Backend Setup
 
 1. Navigate to the backend directory:
 ```bash
@@ -92,11 +113,23 @@ pip install -r requirements.txt
 
 4. Set up environment variables:
 ```bash
-cp .env.example .env
+cp env.example .env
 # Edit .env with your MongoDB connection string and JWT secret
 ```
 
-5. Run the application:
+5. Start MongoDB (if not using Docker):
+```bash
+# On macOS with Homebrew
+brew services start mongodb-community
+
+# On Ubuntu/Debian
+sudo systemctl start mongod
+
+# On Windows
+net start MongoDB
+```
+
+6. Run the application:
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -104,7 +137,7 @@ uvicorn app.main:app --reload
 The API will be available at `http://localhost:8000`
 API documentation at `http://localhost:8000/docs`
 
-### Frontend Setup
+#### Frontend Setup
 
 1. Navigate to the frontend directory:
 ```bash
@@ -116,7 +149,13 @@ cd frontend
 npm install
 ```
 
-3. Start the development server:
+3. Set up environment variables:
+```bash
+cp env.example .env
+# Edit .env with your backend API URL
+```
+
+4. Start the development server:
 ```bash
 npm start
 ```
@@ -125,23 +164,58 @@ The application will be available at `http://localhost:3000`
 
 ### Database Setup
 
-1. Install and start MongoDB
-2. Create a database named `sweet_shop`
-3. Update the connection string in your `.env` file
+If not using Docker, you need to set up MongoDB manually:
+
+1. Install MongoDB Community Edition
+2. Start the MongoDB service
+3. Create a database named `sweet_shop`
+4. Update the connection string in your `.env` file
 
 ## Testing
 
-### Backend Tests
+### Running Tests
+
+We provide a comprehensive test script that runs all tests:
+
 ```bash
-cd backend
-pytest
+# Run all tests
+./scripts/test.sh
+
+# Run only backend tests
+./scripts/test.sh backend
+
+# Run only frontend tests
+./scripts/test.sh frontend
+
+# Run only integration tests
+./scripts/test.sh integration
 ```
 
-### Frontend Tests
+### Manual Testing
+
+#### Backend Tests
+```bash
+cd backend
+pytest -v
+```
+
+#### Frontend Tests
 ```bash
 cd frontend
-npm test
+npm test -- --coverage --watchAll=false
 ```
+
+### Test Coverage
+
+The test suite includes:
+- **Unit Tests**: Individual component and service testing
+- **Integration Tests**: API endpoint testing with database
+- **Frontend Tests**: React component testing
+- **End-to-End Tests**: Full workflow testing
+
+Expected coverage:
+- Backend: >90%
+- Frontend: >80%
 
 ## API Endpoints
 
@@ -199,9 +273,104 @@ However, I found that AI-generated code often required careful review and modifi
 
 The combination of AI assistance with traditional development practices resulted in a more robust and maintainable codebase than I could have produced in the same timeframe working alone.
 
+## Usage Examples
+
+### Creating an Admin User
+
+1. Register a new user through the frontend
+2. Manually update the user in MongoDB to set `is_admin: true`:
+
+```javascript
+// In MongoDB shell
+use sweet_shop
+db.users.updateOne(
+  { username: "your_username" },
+  { $set: { is_admin: true } }
+)
+```
+
+### API Usage Examples
+
+#### Register a new user
+```bash
+curl -X POST "http://localhost:8000/api/auth/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "johndoe",
+    "email": "john@example.com",
+    "password": "password123"
+  }'
+```
+
+#### Login and get token
+```bash
+curl -X POST "http://localhost:8000/api/auth/login" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=johndoe&password=password123"
+```
+
+#### Create a sweet (Admin only)
+```bash
+curl -X POST "http://localhost:8000/api/sweets" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Chocolate Bar",
+    "category": "Chocolate",
+    "price": 2.50,
+    "quantity": 100,
+    "description": "Delicious milk chocolate bar"
+  }'
+```
+
+#### Search sweets
+```bash
+curl -X GET "http://localhost:8000/api/sweets/search?category=Chocolate&min_price=1.0&max_price=5.0" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## Deployment
+
+### Production Deployment
+
+1. **Environment Variables**: Update all environment variables for production
+2. **Security**: Change default JWT secret and MongoDB credentials
+3. **HTTPS**: Configure SSL certificates
+4. **Database**: Use a managed MongoDB service (MongoDB Atlas, etc.)
+
+### Docker Production
+
+```bash
+# Build and run in production mode
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+### Cloud Deployment
+
+The application is ready for deployment on:
+- **Heroku**: Use the provided `Procfile`
+- **AWS**: Use ECS with the Docker containers
+- **Google Cloud**: Use Cloud Run or GKE
+- **Azure**: Use Container Instances or AKS
+
 ## Screenshots
 
 *Screenshots will be added after frontend implementation*
+
+## Performance Considerations
+
+- **Database Indexing**: MongoDB indexes on frequently queried fields
+- **Caching**: Consider Redis for session management
+- **CDN**: Use CDN for static assets in production
+- **Load Balancing**: Implement load balancing for high traffic
+
+## Security Features
+
+- **JWT Authentication**: Secure token-based authentication
+- **Password Hashing**: Bcrypt password hashing
+- **Input Validation**: Comprehensive input validation and sanitization
+- **CORS Configuration**: Proper CORS setup for cross-origin requests
+- **Role-based Access**: Admin and user role separation
 
 ## License
 
