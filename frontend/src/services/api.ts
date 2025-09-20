@@ -7,8 +7,6 @@ import {
   SweetCreate, 
   SweetUpdate, 
   SweetSearch, 
-  PurchaseRequest, 
-  RestockRequest, 
   AuthResponse 
 } from '../types';
 

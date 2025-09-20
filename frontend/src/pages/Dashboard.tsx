@@ -17,6 +17,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Paper,
 } from '@mui/material';
 import {
   Search,
@@ -117,7 +118,7 @@ const Dashboard: React.FC = () => {
           Search & Filter
         </Typography>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={4}>
+          <Grid xs={12} md={4}>
             <TextField
               fullWidth
               label="Search by name"
@@ -132,7 +133,7 @@ const Dashboard: React.FC = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid xs={12} md={3}>
             <FormControl fullWidth>
               <InputLabel>Category</InputLabel>
               <Select
@@ -149,7 +150,7 @@ const Dashboard: React.FC = () => {
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} md={2}>
+          <Grid xs={12} md={2}>
             <TextField
               fullWidth
               label="Min Price"
@@ -158,7 +159,7 @@ const Dashboard: React.FC = () => {
               onChange={(e) => handleSearchChange('min_price', e.target.value ? parseFloat(e.target.value) : undefined)}
             />
           </Grid>
-          <Grid item xs={12} md={2}>
+          <Grid xs={12} md={2}>
             <TextField
               fullWidth
               label="Max Price"
@@ -167,7 +168,7 @@ const Dashboard: React.FC = () => {
               onChange={(e) => handleSearchChange('max_price', e.target.value ? parseFloat(e.target.value) : undefined)}
             />
           </Grid>
-          <Grid item xs={12} md={1}>
+          <Grid xs={12} md={1}>
             <Button
               variant="contained"
               onClick={handleSearch}
@@ -188,7 +189,7 @@ const Dashboard: React.FC = () => {
       {/* Sweets Grid */}
       <Grid container spacing={3}>
         {sweets.map((sweet) => (
-          <Grid item xs={12} sm={6} md={4} key={sweet.id}>
+          <Grid xs={12} sm={6} md={4} key={sweet.id}>
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               <CardContent sx={{ flexGrow: 1 }}>
                 <Typography variant="h6" component="h2" gutterBottom>
