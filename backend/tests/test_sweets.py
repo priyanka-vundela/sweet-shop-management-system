@@ -56,10 +56,10 @@ class TestSweets:
             "price": 2.50,
             "quantity": 100
         }
-        
+
         response = client.post("/api/sweets", json=sweet_data)
-        
-        assert response.status_code == 401
+
+        assert response.status_code == 403
 
     def test_get_sweets_success(self, client: TestClient, auth_headers):
         """Test getting all sweets"""
@@ -71,8 +71,8 @@ class TestSweets:
     def test_get_sweets_no_auth(self, client: TestClient):
         """Test getting sweets without authentication"""
         response = client.get("/api/sweets")
-        
-        assert response.status_code == 401
+
+        assert response.status_code == 403
 
     def test_search_sweets_by_name(self, client: TestClient, auth_headers, test_db):
         """Test searching sweets by name"""

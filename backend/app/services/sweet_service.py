@@ -56,7 +56,7 @@ class SweetService:
         if not sweet:
             return None
         
-        update_data = sweet_update.dict(exclude_unset=True)
+        update_data = sweet_update.model_dump(exclude_unset=True)
         if not update_data:
             return sweet
         
